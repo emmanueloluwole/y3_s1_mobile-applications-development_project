@@ -51,8 +51,9 @@ fun ProjectTheme(
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = lightColorScheme(), // or darkColorScheme()
         typography = Typography,
         content = content
     )
+
 }
