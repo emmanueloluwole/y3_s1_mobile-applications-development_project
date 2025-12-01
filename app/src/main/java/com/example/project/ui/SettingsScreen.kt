@@ -1,4 +1,4 @@
-package ui
+package com.example.project.ui
 
 
 import androidx.compose.foundation.layout.*

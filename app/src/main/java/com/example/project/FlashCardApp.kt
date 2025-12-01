@@ -13,15 +13,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.project.ui.*
-import ui.AddEditCardScreen
-import ui.AddEditDeckScreen
-import ui.DeckDetailScreen
-import  ui.DeckViewModel
-import ui.HomeScreen
-import ui.QuizModeScreen
-import ui.SettingsScreen
-import ui.StartScreen
+import com.example.project.ui.AddEditCardScreen
+import com.example.project.ui.AddEditDeckScreen
+import com.example.project.ui.DeckDetailScreen
+import com.example.project.ui.DeckViewModel
+import com.example.project.ui.HomeScreen
+import com.example.project.ui.QuizModeScreen
+import com.example.project.ui.SettingsScreen
+import com.example.project.ui.StartScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,18 +49,33 @@ fun FlashCardApp(navController: NavHostController = rememberNavController()) {
             startDestination = FlashCardScreen.Start.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+            // Start screen
             composable(FlashCardScreen.Start.route) { StartScreen(navController) }
+
+            // Home screen with deck list
             composable(FlashCardScreen.Home.route) { HomeScreen(navController, deckViewModel) }
+
+            // Deck detail screen
             composable("deckDetail/{deckTitle}") { backStackEntry ->
                 val deckTitle = backStackEntry.arguments?.getString("deckTitle") ?: ""
                 DeckDetailScreen(navController, deckTitle, deckViewModel)
             }
+
+            // Add/Edit deck screen
             composable(FlashCardScreen.AddEditDeck.route) { AddEditDeckScreen(navController) }
-            composable("addEditCard/{deckTitle}") { backStackEntry ->
+
+            // Add/Edit card screen with optional front/back args for editing
+            composable("addEditCard/{deckTitle}?front={front}&back={back}") { backStackEntry ->
                 val deckTitle = backStackEntry.arguments?.getString("deckTitle") ?: ""
-                AddEditCardScreen(navController, deckTitle, deckViewModel)
+                val frontArg = backStackEntry.arguments?.getString("front")
+                val backArg = backStackEntry.arguments?.getString("back")
+                AddEditCardScreen(navController, deckTitle, deckViewModel, frontArg, backArg)
             }
+
+            // Quiz mode
             composable(FlashCardScreen.QuizMode.route) { QuizModeScreen(navController) }
+
+            // Settings
             composable(FlashCardScreen.Settings.route) { SettingsScreen(navController) }
         }
     }
