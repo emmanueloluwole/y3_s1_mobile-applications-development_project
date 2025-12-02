@@ -10,29 +10,63 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.project.FlashCardScreen
 
 @Composable
 fun StartScreen(navController: NavController) {
     Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(32.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("FlashCard App", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.Black)
-            Spacer(Modifier.height(16.dp))
-            Text("Master any subject with smart flashcards.\nStudy smarter, not harder.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = Color.DarkGray)
-            Spacer(Modifier.height(32.dp))
-            Button(onClick = { navController.navigate(FlashCardScreen.Home.route) }, modifier = Modifier.fillMaxWidth().height(48.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.Black)) {
-                Text("Sign Up", color = Color.White)
+            Text(
+                "FlashCard App",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Text(
+                "Master any subject with smart flashcards. Study smarter, not harder.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.DarkGray,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(
+                    onClick = {
+                        navController.navigate("home") {
+                            popUpTo("start") { inclusive = true } // ✅ removes welcome from back stack
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                ) { Text("Sign Up", color = Color.White) }
+
+                OutlinedButton(
+                    onClick = {
+                        navController.navigate("home") {
+                            popUpTo("start") { inclusive = true }
+                        }
+                    }
+                ) { Text("Log In", color = Color.Black) }
             }
-            Spacer(Modifier.height(16.dp))
-            OutlinedButton(onClick = { navController.navigate(FlashCardScreen.Home.route) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Text("Log In", color = Color.Black)
-            }
-            Spacer(Modifier.height(32.dp))
-            Text("Start your learning journey today", style = MaterialTheme.typography.bodySmall, color = Color.Gray, textAlign = TextAlign.Center)
+
+            Spacer(Modifier.height(24.dp))
+
+            Text(
+                "Start your learning journey today",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Gray,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
