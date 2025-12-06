@@ -1,6 +1,8 @@
 package com.example.project
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
@@ -8,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -21,15 +24,20 @@ import com.example.project.ui.*
 fun FlashCardApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: FlashCardScreen.Start.route
-    val currentScreen = FlashCardScreen.values().find { currentRoute.startsWith(it.route) } ?: FlashCardScreen.Start
+
+    // ✅ Single shared ViewModel instance
     val deckViewModel: DeckViewModel = viewModel()
 
     Scaffold(
         topBar = {
-            MediumTopAppBar(
-                title = { Text(currentScreen.name) },
+            TopAppBar(
+                title = {
+                    if (currentRoute != FlashCardScreen.Start.route) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                },
                 navigationIcon = {
-                    if (navController.previousBackStackEntry != null) {
+                    if (currentRoute != FlashCardScreen.Start.route && currentRoute != FlashCardScreen.Home.route) {
                         IconButton(onClick = { navController.navigateUp() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
@@ -56,14 +64,23 @@ fun FlashCardApp(navController: NavHostController = rememberNavController()) {
                 val deckTitle = backStackEntry.arguments?.getString("deckTitle") ?: ""
                 DeckDetailScreen(navController, deckTitle, deckViewModel)
             }
-            composable(FlashCardScreen.AddEditDeck.route) { AddEditDeckScreen(navController) }
+            composable(FlashCardScreen.AddEditDeck.route) {
+                AddEditDeckScreen(navController, deckViewModel)
+            }
+            composable("editDeck/{deckTitle}") { backStackEntry ->
+                val deckTitle = backStackEntry.arguments?.getString("deckTitle") ?: ""
+                EditDeckScreen(navController, deckTitle, deckViewModel)
+            }
             composable("addEditCard/{deckTitle}?front={front}&back={back}") { backStackEntry ->
                 val deckTitle = backStackEntry.arguments?.getString("deckTitle") ?: ""
                 val frontArg = backStackEntry.arguments?.getString("front")
                 val backArg = backStackEntry.arguments?.getString("back")
                 AddEditCardScreen(navController, deckTitle, deckViewModel, frontArg, backArg)
             }
-            composable(FlashCardScreen.QuizMode.route) { QuizModeScreen(navController) }
+            // ✅ FIXED: pass deckViewModel here
+            composable(FlashCardScreen.QuizMode.route) {
+                QuizModeScreen(navController, deckViewModel)
+            }
             composable(FlashCardScreen.Settings.route) { SettingsScreen(navController) }
         }
     }

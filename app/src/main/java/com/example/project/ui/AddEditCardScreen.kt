@@ -15,7 +15,7 @@ import com.example.project.ui.DeckViewModel
 fun AddEditCardScreen(
     navController: NavController,
     deckTitle: String,
-    deckViewModel: DeckViewModel = viewModel(),
+    deckViewModel: DeckViewModel,
     frontArg: String? = null,
     backArg: String? = null
 ) {
@@ -25,28 +25,49 @@ fun AddEditCardScreen(
     Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
         Column(modifier = Modifier.padding(24.dp)) {
             Text(
-                if (frontArg == null) "Add Card to $deckTitle" else "Edit Card in $deckTitle",
+                if (frontArg == null) "Add New Card" else "Edit Card",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
             )
+
             Spacer(Modifier.height(16.dp))
 
-            OutlinedTextField(value = front, onValueChange = { front = it }, label = { Text("Front") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = back, onValueChange = { back = it }, label = { Text("Back") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = front, onValueChange = { front = it }, label = { Text("Front (Question)") }, placeholder = { Text("Enter the question or term") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(16.dp))
+            OutlinedTextField(value = back, onValueChange = { back = it }, label = { Text("Back (Answer)") }, placeholder = { Text("Enter the answer or definition") }, modifier = Modifier.fillMaxWidth())
 
             Spacer(Modifier.height(24.dp))
-            Button(
-                onClick = {
-                    if (frontArg == null) {
-                        deckViewModel.addCardToDeck(deckTitle, front, back)
-                    } else {
-                        deckViewModel.editCard(deckTitle, frontArg, front, back)
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(
+                    onClick = {
+                        if (frontArg == null) {
+                            deckViewModel.addCardToDeck(deckTitle, front, back)
+                        } else {
+                            deckViewModel.editCard(deckTitle, frontArg, front, back)
+                        }
+                        navController.navigateUp()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                ) {
+                    Text(if (frontArg == null) "Add Card" else "Save Changes", color = Color.White)
+                }
+
+                OutlinedButton(onClick = { navController.navigateUp() }) {
+                    Text("Cancel", color = Color.Black)
+                }
+
+                if (frontArg != null) {
+                    OutlinedButton(onClick = {
+                        deckViewModel.deleteCard(deckTitle, frontArg)
+                        navController.navigateUp()
+                    }) {
+                        Text("Delete Card", color = Color.Red)
                     }
-                    navController.navigateUp()
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
-            ) { Text("Save Card", color = Color.White) }
+                }
+            }
         }
     }
 }
+

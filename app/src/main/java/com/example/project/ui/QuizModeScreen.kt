@@ -1,25 +1,139 @@
 package com.example.project.ui
 
-
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.project.Card
 
 @Composable
-fun QuizModeScreen(navController: NavController) {
+fun QuizModeScreen(
+    navController: NavController,
+    deckViewModel: DeckViewModel
+) {
+    val allCards = deckViewModel.decks.flatMap { it.cards }
+    var currentIndex by remember { mutableStateOf(0) }
+    var showAnswer by remember { mutableStateOf(false) }
+    var quizComplete by remember { mutableStateOf(false) }
+
+    if (allCards.isEmpty()) {
+        Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
+            Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("No cards available for quiz.", color = Color.Gray)
+                Spacer(Modifier.height(16.dp))
+                Button(onClick = { navController.navigateUp() }) {
+                    Text("Back")
+                }
+            }
+        }
+        return
+    }
+
+    if (quizComplete) {
+        Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Quiz Complete", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.Black)
+                Spacer(Modifier.height(16.dp))
+                Text("🎉", style = MaterialTheme.typography.displayMedium)
+                Spacer(Modifier.height(8.dp))
+                Text("Great job!", style = MaterialTheme.typography.titleMedium, color = Color.Black)
+                Spacer(Modifier.height(8.dp))
+                Text("You've completed all ${allCards.size} cards.", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+
+                Spacer(Modifier.height(32.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(
+                        onClick = {
+                            currentIndex = 0
+                            showAnswer = false
+                            quizComplete = false
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                    ) {
+                        Text("Restart Quiz", color = Color.White)
+                    }
+
+                    OutlinedButton(
+                        onClick = { navController.navigate("deckDetail/${deckViewModel.decks.firstOrNull()?.title ?: ""}") }
+                    ) {
+                        Text("Back to Deck", color = Color.Black)
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    val card: Card = allCards[currentIndex]
+
     Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
-        Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
-            Text("Quiz Mode", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.Black)
-            Spacer(Modifier.height(16.dp))
-            Text("Flashcard quiz interface will go here.", color = Color.Gray)
-            Spacer(Modifier.height(24.dp))
-            Button(onClick = { navController.navigateUp() }, colors = ButtonDefaults.buttonColors(containerColor = Color.Black)) {
-                Text("Back", color = Color.White)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("Spanish Vocabulary", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.Black)
+            Spacer(Modifier.height(8.dp))
+            Text("Card ${currentIndex + 1} of ${allCards.size}", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+            Spacer(Modifier.height(32.dp))
+
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showAnswer = !showAnswer }
+                    .padding(horizontal = 8.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F9F9))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .padding(24.dp)
+                        .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (showAnswer) {
+                        Text("Answer", fontWeight = FontWeight.Bold, color = Color.Black)
+                        Spacer(Modifier.height(8.dp))
+                        Text(card.back, style = MaterialTheme.typography.bodyLarge, color = Color.DarkGray)
+                        Spacer(Modifier.height(16.dp))
+                        Text("Click to hide answer", color = Color.Black)
+                    } else {
+                        Text("Question", fontWeight = FontWeight.Bold, color = Color.Black)
+                        Spacer(Modifier.height(8.dp))
+                        Text(card.front, style = MaterialTheme.typography.bodyLarge, color = Color.DarkGray)
+                        Spacer(Modifier.height(16.dp))
+                        Text("Click to reveal answer", color = Color.Black)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(32.dp))
+
+            Button(
+                onClick = {
+                    if (currentIndex < allCards.size - 1) {
+                        currentIndex++
+                        showAnswer = false
+                    } else {
+                        quizComplete = true
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (currentIndex < allCards.size - 1) "Next Card" else "Finish", color = Color.White)
             }
         }
     }

@@ -4,9 +4,9 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.mutableStateListOf
 
 data class Deck(
-    var title: String,
-    var description: String,
-    val cards: SnapshotStateList<Card> = mutableStateListOf() // ✅ state list
+    val title: String,
+    val description: String,
+    val cards: MutableList<Card> = mutableListOf()
 )
 
 data class Card(
