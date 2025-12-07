@@ -7,9 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.project.ui.DeckViewModel
 
 @Composable
 fun AddEditCardScreen(
@@ -19,6 +17,10 @@ fun AddEditCardScreen(
     frontArg: String? = null,
     backArg: String? = null
 ) {
+    // ✅ Collect state from StateFlow
+    val uiState by deckViewModel.uiState.collectAsState()
+    val deck = uiState.decks.find { it.title == deckTitle }
+
     var front by remember { mutableStateOf(frontArg ?: "") }
     var back by remember { mutableStateOf(backArg ?: "") }
 
@@ -70,4 +72,3 @@ fun AddEditCardScreen(
         }
     }
 }
-

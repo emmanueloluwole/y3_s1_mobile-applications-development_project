@@ -1,7 +1,4 @@
-package com.example.project
-
-import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.compose.runtime.mutableStateListOf
+package com.example.project.ui
 
 data class Deck(
     val title: String,

@@ -10,14 +10,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.project.Card
 
 @Composable
 fun QuizModeScreen(
     navController: NavController,
     deckViewModel: DeckViewModel
 ) {
-    val allCards = deckViewModel.decks.flatMap { it.cards }
+    // ✅ Collect state from StateFlow
+    val uiState by deckViewModel.uiState.collectAsState()
+    val allCards = uiState.decks.flatMap { it.cards }
+
     var currentIndex by remember { mutableStateOf(0) }
     var showAnswer by remember { mutableStateOf(false) }
     var quizComplete by remember { mutableStateOf(false) }
@@ -66,7 +68,7 @@ fun QuizModeScreen(
                     }
 
                     OutlinedButton(
-                        onClick = { navController.navigate("deckDetail/${deckViewModel.decks.firstOrNull()?.title ?: ""}") }
+                        onClick = { navController.navigate("deckDetail/${uiState.decks.firstOrNull()?.title ?: ""}") }
                     ) {
                         Text("Back to Deck", color = Color.Black)
                     }

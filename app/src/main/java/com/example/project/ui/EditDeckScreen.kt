@@ -15,7 +15,10 @@ fun EditDeckScreen(
     deckTitle: String,
     deckViewModel: DeckViewModel
 ) {
-    val deck = deckViewModel.decks.find { it.title == deckTitle }
+    // ✅ Collect state from StateFlow
+    val uiState by deckViewModel.uiState.collectAsState()
+    val deck = uiState.decks.find { it.title == deckTitle }
+
     var title by remember { mutableStateOf(deck?.title ?: "") }
     var description by remember { mutableStateOf(deck?.description ?: "") }
 
@@ -71,4 +74,3 @@ fun EditDeckScreen(
         }
     }
 }
-

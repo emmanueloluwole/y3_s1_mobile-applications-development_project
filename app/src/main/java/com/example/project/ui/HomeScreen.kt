@@ -6,7 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -17,21 +17,22 @@ import androidx.compose.foundation.layout.statusBarsPadding
 
 @Composable
 fun HomeScreen(navController: NavController, deckViewModel: DeckViewModel) {
-    val decks = deckViewModel.decks
+    // ✅ Use StateFlow instead of mutableStateListOf
+    val uiState by deckViewModel.uiState.collectAsState()
+    val decks = uiState.decks
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
         Box {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding() // ✅ aligns with system bar
-                    .padding(horizontal = 24.dp) // ✅ horizontal only
+                    .statusBarsPadding()
+                    .padding(horizontal = 24.dp)
             ) {
-                // Header row aligned with top bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 0.dp), // ✅ no extra top padding
+                        .padding(top = 0.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Filled.Home, contentDescription = "My Decks", tint = Color.Black)
@@ -77,7 +78,12 @@ fun HomeScreen(navController: NavController, deckViewModel: DeckViewModel) {
                     }
 
                     Spacer(Modifier.height(32.dp))
-
+                    Button(onClick = {
+                        deckViewModel.addDeck("Spanish Vocabulary", "Basic greetings")
+                        deckViewModel.addCardToDeck("Spanish Vocabulary", "Hello", "Hola")
+                    }) {
+                        Text("Add Test Deck + Card")
+                    }
                     Button(
                         onClick = { navController.navigate("addEditDeck") },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
@@ -87,7 +93,6 @@ fun HomeScreen(navController: NavController, deckViewModel: DeckViewModel) {
                 }
             }
 
-            // Floating Action Button
             FloatingActionButton(
                 onClick = { navController.navigate("addEditDeck") },
                 containerColor = Color.Black,

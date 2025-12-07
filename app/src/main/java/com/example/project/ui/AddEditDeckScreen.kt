@@ -8,12 +8,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.project.ui.DeckViewModel
 
 @Composable
 fun AddEditDeckScreen(
     navController: NavController,
-    deckViewModel: DeckViewModel // ✅ no default viewModel() here
+    deckViewModel: DeckViewModel
 ) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -48,7 +47,7 @@ fun AddEditDeckScreen(
                 Button(
                     onClick = {
                         if (title.isNotBlank()) {
-                            deckViewModel.addDeck(title, description) // ✅ now updates the same list
+                            deckViewModel.addDeck(title, description)
                             navController.navigate("home") {
                                 popUpTo("addEditDeck") { inclusive = true }
                             }
@@ -72,4 +71,3 @@ fun AddEditDeckScreen(
         }
     }
 }
-

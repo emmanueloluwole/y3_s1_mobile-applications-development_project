@@ -3,15 +3,13 @@ package com.example.project.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.project.Card
-import com.example.project.ui.DeckViewModel
 
 @Composable
 fun DeckDetailScreen(
@@ -19,13 +17,20 @@ fun DeckDetailScreen(
     deckTitle: String,
     deckViewModel: DeckViewModel
 ) {
-    val deck = deckViewModel.decks.find { it.title == deckTitle }
+    // ✅ Collect state from StateFlow
+    val uiState by deckViewModel.uiState.collectAsState()
+    val deck = uiState.decks.find { it.title == deckTitle }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
         Column(modifier = Modifier.padding(24.dp)) {
             // 🔙 Back + Title
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(deckTitle, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.Black)
+                Text(
+                    deckTitle,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
             }
 
             Spacer(Modifier.height(16.dp))
@@ -100,7 +105,6 @@ fun DeckDetailScreen(
             ) {
                 Text("Delete Deck")
             }
-
         }
     }
 }
