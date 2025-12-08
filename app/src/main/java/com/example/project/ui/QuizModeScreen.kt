@@ -14,11 +14,13 @@ import androidx.navigation.NavController
 @Composable
 fun QuizModeScreen(
     navController: NavController,
-    deckViewModel: DeckViewModel
+    deckViewModel: DeckViewModel,
+    deckTitle: String
 ) {
     // ✅ Collect state from StateFlow
     val uiState by deckViewModel.uiState.collectAsState()
-    val allCards = uiState.decks.flatMap { it.cards }
+    val deck = uiState.decks.find { it.title == deckTitle }
+    val allCards = deck?.cards ?: emptyList()
 
     var currentIndex by remember { mutableStateOf(0) }
     var showAnswer by remember { mutableStateOf(false) }
@@ -68,10 +70,11 @@ fun QuizModeScreen(
                     }
 
                     OutlinedButton(
-                        onClick = { navController.navigate("deckDetail/${uiState.decks.firstOrNull()?.title ?: ""}") }
+                        onClick = { navController.navigate("deckDetail/$deckTitle") }
                     ) {
                         Text("Back to Deck", color = Color.Black)
                     }
+
                 }
             }
         }
@@ -87,7 +90,7 @@ fun QuizModeScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Spanish Vocabulary", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.Black)
+            Text(deckTitle, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.Black)
             Spacer(Modifier.height(8.dp))
             Text("Card ${currentIndex + 1} of ${allCards.size}", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
             Spacer(Modifier.height(32.dp))

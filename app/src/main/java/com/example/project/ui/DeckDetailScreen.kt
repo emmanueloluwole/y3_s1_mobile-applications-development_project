@@ -17,7 +17,7 @@ fun DeckDetailScreen(
     deckTitle: String,
     deckViewModel: DeckViewModel
 ) {
-    // ✅ Collect state from StateFlow
+    // Collect state from StateFlow
     val uiState by deckViewModel.uiState.collectAsState()
     val deck = uiState.decks.find { it.title == deckTitle }
 
@@ -35,14 +35,15 @@ fun DeckDetailScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            // 🎯 Action Buttons
+            //  Action Buttons
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(
-                    onClick = { navController.navigate("quizMode") },
+                    onClick = { navController.navigate("quizMode/$deckTitle") },
                     colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
                 ) {
                     Text("Start Quiz", color = Color.White)
                 }
+
 
                 OutlinedButton(
                     onClick = { navController.navigate("addEditCard/$deckTitle") }
@@ -53,7 +54,7 @@ fun DeckDetailScreen(
 
             Spacer(Modifier.height(24.dp))
 
-            // 🧠 Card List
+            //  Card List
             if (deck == null) {
                 Text("Deck not found.", color = Color.Gray)
             } else if (deck.cards.isEmpty()) {

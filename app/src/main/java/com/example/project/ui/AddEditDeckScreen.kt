@@ -9,20 +9,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
+// This screen lets the user create a new deck or edit an existing one.
+// It has two text fields (title and description) and two buttons (Create Deck and Cancel).
 @Composable
 fun AddEditDeckScreen(
     navController: NavController,
     deckViewModel: DeckViewModel
 ) {
+    // Local state for the text fields
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
 
+    // Surface provides the background for the screen
     Surface(modifier = Modifier.fillMaxSize(), color = Color.White) {
+        // Column arranges everything vertically with padding
         Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
-            Text("Create New Deck", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.Black)
+            // Screen heading
+            Text(
+                "Create New Deck",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
+            )
 
             Spacer(Modifier.height(16.dp))
 
+            // Text field for deck title
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
@@ -33,6 +45,7 @@ fun AddEditDeckScreen(
 
             Spacer(Modifier.height(16.dp))
 
+            // Text field for deck description
             OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
@@ -43,11 +56,16 @@ fun AddEditDeckScreen(
 
             Spacer(Modifier.height(24.dp))
 
+            // Row holds the Create and Cancel buttons side by side
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Create Deck button
                 Button(
                     onClick = {
+                        // Only create if the title is not blank
                         if (title.isNotBlank()) {
+                            // Add the new deck via ViewModel
                             deckViewModel.addDeck(title, description)
+                            // Navigate back to Home and remove this screen from the back stack
                             navController.navigate("home") {
                                 popUpTo("addEditDeck") { inclusive = true }
                             }
@@ -58,8 +76,10 @@ fun AddEditDeckScreen(
                     Text("Create Deck", color = Color.White)
                 }
 
+                // Cancel button
                 OutlinedButton(
                     onClick = {
+                        // Just go back to Home without saving
                         navController.navigate("home") {
                             popUpTo("addEditDeck") { inclusive = true }
                         }

@@ -15,7 +15,7 @@ fun EditDeckScreen(
     deckTitle: String,
     deckViewModel: DeckViewModel
 ) {
-    // ✅ Collect state from StateFlow
+    // Collect state from StateFlow
     val uiState by deckViewModel.uiState.collectAsState()
     val deck = uiState.decks.find { it.title == deckTitle }
 

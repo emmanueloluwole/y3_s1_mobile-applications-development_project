@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 
 @Composable
 fun HomeScreen(navController: NavController, deckViewModel: DeckViewModel) {
-    // ✅ Use StateFlow instead of mutableStateListOf
+    // Use StateFlow instead of mutableStateListOf
     val uiState by deckViewModel.uiState.collectAsState()
     val decks = uiState.decks
 
