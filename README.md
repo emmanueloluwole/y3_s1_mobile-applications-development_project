@@ -40,6 +40,14 @@ I covered testing in two ways:
 ---
 
 ## How to run it
-1. Clone the repo and checkout navigation2 branch :
+1. Clone the repo branch :
    ```bash
    git clone https://github.com/emmanueloluwole/y3_s1_mobile-applications-development_project.git
+## 📱 Optional Hardware Integration
+
+To go beyond the core requirements, I integrated device hardware into the app:
+
+- **Accelerometer (Shake Detection)**  
+  In Quiz Mode, the app listens to the phone’s accelerometer.  
+  When the user shakes the device strongly, the quiz automatically advances to the next card.  
+  This provides a fun, hands‑free way to study and demonstrates hardware integration.
